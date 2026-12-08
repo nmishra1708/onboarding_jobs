@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model OnboardingCase {
+  id              String   @id @default(cuid())
+  externalRef     String   @unique
+  customerType    String
+  status          String   @default("DRAFT")
+  payload         Json
+  autonomyMode    String   @default("HUMAN_APPROVAL_REQUIRED")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  workflows       WorkflowExecution[]
+  reviews         HumanReview[]
+  audits          AuditEvent[]
+}
+
+model WorkflowExecution {
+  id              String   @id @default(cuid())
+  caseId          String
+  case            OnboardingCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  status          String
+  state           Json
+  recommendation  Json?
+  startedAt       DateTime @default(now())
+  completedAt     DateTime?
+  executions      AgentExecution[]
+  audits          AuditEvent[]
+}
+
+model AgentExecution {
+  id          String   @id @default(cuid())
+  workflowId  String
+  workflow    WorkflowExecution @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  agentName   String
+  status      String
+  attempt     Int      @default(1)
+  input       Json
+  output      Json?
+  error       String?
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+}
+
+model AuditEvent {
+  id          String   @id @default(cuid())
+  caseId      String
+  case        OnboardingCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  workflowId  String?
+  workflow    WorkflowExecution? @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  eventType   String
+  actor       String
+  details     Json
+  createdAt   DateTime @default(now())
+}
+
+model HumanReview {
+  id          String   @id @default(cuid())
+  caseId      String
+  case        OnboardingCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  workflowId  String
+  decision    String?
+  rationale   String?
+  reviewer    String?
+  requestedAt DateTime @default(now())
+  decidedAt   DateTime?
+}
