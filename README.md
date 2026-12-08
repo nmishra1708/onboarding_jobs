@@ -44,7 +44,7 @@ npm.cmd run dev:frontend
 
 Open `http://localhost:5173`. The API runs at `http://localhost:4000`.
 
-Set `GROQ_API_KEY` to enable contextual LLM interpretation. Set `GROQ_MODEL` to override the default `llama-3.3-70b-versatile`. Without a key, deterministic assessments and fallback summaries remain available.
+Set `GROQ_API_KEY` to enable contextual LLM interpretation. Set `GROQ_MODEL` to override the default `openai/gpt-oss-120b`. Without a key, deterministic assessments and fallback summaries remain available.
 
 ## Database
 
